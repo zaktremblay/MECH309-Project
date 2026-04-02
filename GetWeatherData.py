@@ -100,8 +100,23 @@ def preprocess(df: pd.DataFrame) -> pd.DataFrame:
 
     doy = df.index.dayofyear.to_numpy()
     omega_y = 2 * math.pi / 365.25
+
     # TODO: Student can add whatever you like to the dataset here
 
+    df["sin_year"] = np.sin(omega_y * doy)
+    df["cos_year"] = np.cos(omega_y * doy)
+    df = add_lags(df, "T", [1, 2, 3])
+    df = add_lags(df, "W", [1, 2, 3])
+
+    df["T_target_1h"] = df["T"].shift(-1)
+    df["T_target_3h"] = df["T"].shift(-3)
+    df["T_target_6h"] = df["T"].shift(-6)
+    df["T_target_12h"] = df["T"].shift(-12)
+    df["T_target_24h"] = df["T"].shift(-24)
+    df["T_target_48h"] = df["T"].shift(-48)
+
+    df = df.dropna()
+    
     return df
 
 # TODO: Students you might find this function useful
