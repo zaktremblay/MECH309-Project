@@ -107,6 +107,7 @@ def preprocess(df: pd.DataFrame) -> pd.DataFrame:
     df["cos_year"] = np.cos(omega_y * doy)
     df = add_lags(df, "T", [1, 2, 3])
     df = add_lags(df, "W", [1, 2, 3])
+    df = add_lags(df, "P", [1, 2, 3])
 
     df["T_target_1h"] = df["T"].shift(-1)
     df["T_target_3h"] = df["T"].shift(-3)

@@ -3,9 +3,10 @@ import pandas as pd
 from GetWeatherData import fetch_open_meteo_hourly, preprocess, split_train_val, MONTREAL
 import matplotlib.pyplot as plt
 
+
 # 1. Fetch and process data
-start_date = "2025-05-01"
-end_date = "2025-08-01"
+start_date = "2026-01-01"
+end_date = "2026-03-31"
 df_raw = fetch_open_meteo_hourly(start_date, end_date, location=MONTREAL)
 df = preprocess(df_raw)
 
@@ -13,7 +14,12 @@ df = preprocess(df_raw)
 df_train, df_val = split_train_val(df, val_hours=336)
 
 # 3. Define the Features
-features = ['T', 'T_lag1', 'T_lag2', 'T_lag3', 'W', 'W_lag1', 'sin_day', 'cos_day'] 
+features = [
+    'T', 'T_lag1', 'T_lag2', 'T_lag3', 
+    'W', 'W_lag1', 'W_lag2', 'W_lag3',
+    'P', 'P_lag1', 'P_lag2', 'P_lag3', 
+    'sin_day', 'cos_day', 
+]
 
 # 4. Prepare X Matrices (These stay exactly the same for all horizons)
 X_train = df_train[features].to_numpy()
@@ -62,6 +68,20 @@ for horizon, target_col in targets.items():
     rmse_base = np.sqrt(np.mean((y_persistence - y_val)**2))
     mae_base = np.mean(np.abs(y_persistence - y_val))
     
+    # Solve Normal Equation
+    theta = np.linalg.solve(X_T @ X_train, X_T @ y_train)
+    
+    # --- NEW CODE: Print Theta Parameters for the report ---
+    
+    print(f"\n[{horizon} Forecast] Theta Parameters:")
+    all_feature_names = ['Bias (Intercept)'] + features
+    for name, weight in zip(all_feature_names, theta):
+        print(f"  {name:<16}: {weight:>8.4f}")
+    print("-" * 30)
+    # -------------------------------------------------------
+
+    # Predict
+    y_pred = X_val @ theta
     # Print table row
     print(f"{horizon:<8} | {rmse:<12.4f} | {rmse_base:<12.4f} | {mae:<12.4f} | {mae_base:<12.4f}")
 
